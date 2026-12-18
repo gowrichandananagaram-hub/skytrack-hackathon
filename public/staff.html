@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyTrack · Staff Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">✈️ SkyTrack Staff</div>
+    <div class="row">
+      <span id="whoami" class="muted"></span>
+      <a href="index.html">Passenger site</a>
+      <button id="logoutBtn" class="btn ghost hidden">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="loginView" class="card narrow">
+      <h2>Staff login</h2>
+      <form id="loginForm">
+        <div class="grid">
+          <input id="email" type="email" placeholder="Email" required>
+          <input id="password" type="password" placeholder="Password" required>
+        </div>
+        <div class="row"><button>Log in</button></div>
+      </form>
+      <p id="loginMsg" class="alert"></p>
+      <p class="muted">
+        Demo accounts (password in brackets):<br>
+        Admin: admin@skytrack.in (skytrack@123)<br>
+        Check-in MAA: checkin.maa@skytrack.in (checkin@123)<br>
+        Baggage MAA / BLR / DEL: baggage.maa@, baggage.blr@, baggage.del@skytrack.in (baggage@123)
+      </p>
+    </section>
+
+    <nav id="tabs" class="tabs hidden"></nav>
+    <section id="view"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="common.js"></script>
+  <script src="staff.js"></script>
+</body>
+</html>

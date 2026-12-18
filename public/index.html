@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyTrack · Track Your Bag</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">✈️ SkyTrack</div>
+    <a href="staff.html">Staff login →</a>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <h1>Know where your bag is, every step of the way.</h1>
+      <p class="muted">Enter your PNR to see your baggage journey in real time.</p>
+      <form id="trackForm" class="row">
+        <input id="pnr" placeholder="PNR, e.g. SKYIND003" required>
+        <button>Track bag</button>
+      </form>
+    </section>
+    <section id="result"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="common.js"></script>
+  <script>
+    let meta = { airports: {}, labels: {} };
+    let lastPnr = '';
+
+    async function init() {
+      meta = await API.get('/api/meta');
+    }
+
+    document.getElementById('trackForm').onsubmit = (e) => {
+      e.preventDefault();
+      track(document.getElementById('pnr').value.trim().toUpperCase());
+    };
+
+    // The refresh button is created inside the result, so we listen at document level
+    document.addEventListener('click', (e) => {
+      if (e.target.id === 'refresh' && lastPnr) track(lastPnr);
+    });
+
+    async function track(code) {
+      lastPnr = code;
+      const out = document.getElementById('result');
+      try {
+        const d = await API.get('/api/track/' + encodeURIComponent(code));
+        out.innerHTML = renderTrack(d);
+        drawBarcodes(out);
+      } catch (err) {
+        out.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderTrack(d) {
+      const route = d.route.map(c => `${c} (${meta.airports[c]})`).join(' → ');
+
+      const bagsHtml = d.bags.length
+        ? d.bags.map(b => `
+          <div class="card">
+            <div class="row between">
+              <b>Bag ${esc(b.tag)}</b>
+              <span class="pill">${esc(meta.labels[b.status])} @ ${esc(b.location)}</span>
+            </div>
+            <svg class="barcode" data-value="${esc(b.tag)}"></svg>
+            <ul class="timeline">
+              ${b.history.map(h => `
+                <li>
+                  <b>${esc(meta.labels[h.status])}</b> — ${esc(h.airport)} (${esc(meta.airports[h.airport])})<br>
+                  <span class="muted">${new Date(h.time).toLocaleString()}</span>
+                </li>`).join('')}
+            </ul>
+          </div>`).join('')
+        : `<div class="info">No bags registered yet. Please check in at the airport.</div>`;
+
+      return `
+        <div class="card">
+          <h2>${esc(d.name)}</h2>
+          <p>PNR <b>${esc(d.pnr)}</b> · Flight ${esc(d.flight)} · ${esc(d.journey)} journey</p>
+          <p>Route: ${esc(route)}</p>
+          <div class="row"><button id="refresh" class="btn ghost">Refresh</button></div>
+        </div>
+        ${bagsHtml}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
